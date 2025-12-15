@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+  
+<mapper namespace="com.secure.dao.UserDAO">
+    
+    <select id="selectUser" parameterType="com.secure.vo.UserVO" 
+                            resultType="com.secure.vo.UserVO">
+        SELECT 
+            USER_ID AS userId,
+            PASSWORD, 
+            USER_NAME AS userName,
+            AUTHORITY,
+            EMAIL
+        FROM 
+            USER_TB
+        WHERE 
+            USER_ID = #{userId} 
+            AND PASSWORD = #{password}
+    </select>
+    
+    <insert id="insertUser" parameterType="com.secure.vo.UserVO">
+        INSERT INTO USER_TB (
+            USER_ID, 
+            PASSWORD, 
+            USER_NAME, 
+            AUTHORITY, 
+            EMAIL
+        ) VALUES (
+            #{userId}, 
+            #{password}, 
+            #{userName}, 
+            'USER',  #{email}
+        )
+    </insert>
+  
+   <update id="updateUser" parameterType="com.secure.vo.UserVO">
+        UPDATE user_tb 
+        SET 
+            password = #{password},  user_name = #{userName},  email = #{email}         WHERE user_id = #{userId}    </update>
+          <delete id="deleteUser" parameterType="string">
+    DELETE FROM USER_TB 
+    WHERE user_id = #{value}
+</delete>  
+    <select id="selectAllUsers" resultType="com.secure.vo.UserVO">
+        SELECT USER_ID, USER_NAME, EMAIL, AUTHORITY, REG_DATE
+        FROM USER_TB
+        ORDER BY REG_DATE DESC
+    </select>
+</mapper>

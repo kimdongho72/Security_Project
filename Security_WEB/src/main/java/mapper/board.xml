@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.secure.dao.BoardDAO">
+    
+    <sql id="search">
+        <if test="searchType != null and keyword != null and keyword != ''">
+            AND
+            <choose>
+                <when test="searchType == 'T'.toString()">
+                    TITLE LIKE '%' || #{keyword} || '%'
+                </when>
+                <when test="searchType == 'W'.toString()">
+                    WRITER_ID LIKE '%' || #{keyword} || '%'
+                </when>
+            </choose>
+        </if>
+    </sql>
+
+    <select id="selectAllBoards" resultType="com.secure.vo.BoardVO">
+        SELECT 
+            BOARD_ID AS boardId,
+            TITLE,
+            CONTENT,
+            WRITER_ID AS writerId,
+            REG_DATE AS regDate,
+            VIEWS
+        FROM BOARD_TB
+        ORDER BY BOARD_ID DESC
+    </select>
+    
+    <insert id="insertBoard" parameterType="com.secure.vo.BoardVO">
+        INSERT INTO BOARD_TB
+            (BOARD_ID, TITLE, CONTENT, WRITER_ID, REG_DATE, VIEWS)
+        VALUES
+            (BOARD_TB_SEQ.NEXTVAL, 
+             #{title}, 
+             #{content}, 
+             #{writerId}, 
+             SYSDATE, 
+             0)
+    </insert>
+    
+    <select id="selectBoard" parameterType="int" resultType="com.secure.vo.BoardVO">
+        SELECT 
+            BOARD_ID AS boardId,
+            TITLE,
+            CONTENT,
+            WRITER_ID AS writerId,
+            REG_DATE AS regDate,
+            VIEWS
+        FROM BOARD_TB
+        WHERE BOARD_ID = #{value}
+    </select>
+
+    <update id="updateViews" parameterType="int">
+        UPDATE BOARD_TB
+        SET VIEWS = VIEWS + 1
+        WHERE BOARD_ID = #{value}
+    </update>
+    
+    <delete id="deleteBoard" parameterType="int">
+        DELETE FROM BOARD_TB
+        WHERE BOARD_ID = #{value} 
+    </delete>
+    
+    <update id="updateBoard" parameterType="boardVO">
+        UPDATE BOARD_TB
+        SET 
+            TITLE = #{title},
+            CONTENT = #{content}
+        WHERE 
+            BOARD_ID = #{boardId}
+    </update>
+    
+    <select id="selectBoardsWithPaging" resultType="boardVO" parameterType="CriteriaVO">
+        SELECT *
+        FROM (
+            SELECT 
+                ROWNUM RN, 
+                A.* FROM (
+                SELECT 
+                    BOARD_ID AS boardId, 
+                    TITLE, 
+                    WRITER_ID AS writerId, 
+                    REG_DATE AS regDate, 
+                    VIEWS
+                FROM 
+                    BOARD_TB
+                WHERE 1=1  
+                <include refid="search"/> ORDER BY BOARD_ID DESC
+            ) A
+        )
+        WHERE RN BETWEEN #{startRow} AND #{endRow} 
+    </select>
+    
+    <select id="getTotalCount" resultType="int" parameterType="CriteriaVO">
+        SELECT COUNT(BOARD_ID) FROM BOARD_TB
+        WHERE 1=1  
+        <include refid="search"/> 
+    </select>
+        
+    <select id="selectBoardListByWriterId" parameterType="string" resultType="com.secure.vo.BoardVO">
+        SELECT 
+            BOARD_ID AS boardId,  TITLE, 
+            WRITER_ID AS writerId, 
+            CONTENT,
+            REG_DATE AS regDate, 
+            VIEWS 
+        FROM 
+            BOARD_TB  WHERE 
+            WRITER_ID = #{writerId}  ORDER BY 
+            BOARD_ID DESC
+    </select>
+    
+</mapper>

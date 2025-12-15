@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+ "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="com.secure.dao.SolutionDAO">
+    
+    <select id="selectSolutionList" resultType="com.secure.vo.SolutionVO">
+       SELECT 
+            SOLUTION_NO AS solutionNo,  TITLE, 
+            VERSION, 
+            FILE_NAME AS fileName,      TO_CHAR(REG_DATE, 'YYYY-MM-DD') AS regDate  
+        FROM SOLUTION_TB
+        ORDER BY SOLUTION_NO DESC
+    </select>
+    <select id="selectSolution" parameterType="int" resultType="com.secure.vo.SolutionVO">
+      SELECT
+            SOLUTION_NO AS solutionNo,      TITLE,
+            VERSION,
+            DESCRIPTION,
+            FILE_NAME AS fileName,                  TO_CHAR(REG_DATE, 'YYYY-MM-DD') AS regDate,
+            USER_ID AS userId               FROM SOLUTION_TB
+        WHERE SOLUTION_NO = #{solutionNo}
+    </select>
+   <insert id="insertSolution" parameterType="com.secure.vo.SolutionVO">
+        <selectKey keyProperty="solutionNo" resultType="int" order="BEFORE">
+            SELECT SOLUTION_SEQ.NEXTVAL FROM DUAL  </selectKey>
+        INSERT INTO SOLUTION_TB (
+            SOLUTION_NO, TITLE, VERSION, DESCRIPTION, FILE_NAME, USER_ID, REG_DATE
+        ) VALUES (
+            #{solutionNo}, 
+            #{title}, 
+            #{version}, 
+            #{description}, 
+            #{fileName}, 
+            #{userId}, 
+            SYSDATE  )
+    </insert>
+</mapper>
